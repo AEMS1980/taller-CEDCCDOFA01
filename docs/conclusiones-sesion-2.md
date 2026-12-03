@@ -215,6 +215,55 @@ AssertionError: expected false to be true // Object.is equality
    Start at  21:12:34
    Duration  1.32s (transform 39%, import 36%, tests 24%, worker 1%)
 
+# Parte 1 - ITEM 3
+Se creó un Pull Request desde la rama "tarea-2" hacia "main".
+
+Anotamos los resultados del CI:
+- "catalog-service": rojo, falló.
+- "integration": gris, omitido (skipped).
+- "incidents-service": verde, exitoso.
+- "notifications-service": verde, exitoso.
+
+El job que falla es "catalog-service".
+
+
+
+
+# Parte 1 - ITEM 4 - arreglar formato
+Prueba que falla:
+
+- Archivo: "tests/shifts.test.ts"
+- Grupo: "isActiveOn"
+- Prueba: "cubre el último día del turno"
+
+Resultado esperado:
+"true"
+
+Resultado obtenido:
+"false"
+
+Resumen de pruebas:
+- 1 prueba falló.
+- 28 pruebas pasaron.
+- Total: 29 pruebas.
+
+El fallo ocurre en:
+
+"tests/shifts.test.ts:24"
+
+La validación es:
+
+"expect(isActiveOn(shift, "2026-10-31")).toBe(true);"
+
+La función isActiveOn(...) está tratando el último día del turno como si no perteneciera al rango. Eso normalmente ocurre cuando la comparación usa algo como:
+date < endDate
+
+cuando debería considerar también el último día:
+date <= endDate
+
+
+# Parte 1 - ITEM 5
+
 # Parte 2
 
 # Parte 3
