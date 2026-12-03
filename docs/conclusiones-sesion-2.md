@@ -128,6 +128,7 @@ amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git diff --stat
 
 
 # Parte 1 - ITEM 2
+# INI TERMINAL
 root@67fdc6eee204:/work# cd /work/services/catalog && npm test
 
 > pager-catalog@0.1.0 test
@@ -214,6 +215,7 @@ AssertionError: expected false to be true // Object.is equality
       Tests  1 failed | 28 passed (29)
    Start at  21:12:34
    Duration  1.32s (transform 39%, import 36%, tests 24%, worker 1%)
+# FIN TERMINAL
 
 # Parte 1 - ITEM 3
 Se creó un Pull Request desde la rama "tarea-2" hacia "main".
@@ -255,14 +257,105 @@ La validación es:
 
 "expect(isActiveOn(shift, "2026-10-31")).toBe(true);"
 
-La función isActiveOn(...) está tratando el último día del turno como si no perteneciera al rango. Eso normalmente ocurre cuando la comparación usa algo como:
+La función isActiveOn(...) está tratando el último día del turno como si no perteneciera al rango. 
+Es probable que ocurra algo como:
 date < endDate
 
-cuando debería considerar también el último día:
+y deberia considerar el último día:
 date <= endDate
 
 
-# Parte 1 - ITEM 5
+# Parte 1 - ITEM 5 (Aplicamos el parche)
+  # ACA COPIAMOS LA SALIDA DEL TERMINAL
+  # INI TERMINAL
+amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git apply tarea/02-correccion.patch
+amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git diff
+diff --git a/services/catalog/src/shifts.ts b/services/catalog/src/shifts.ts
+index 0986459..81d8658 100644
+--- a/services/catalog/src/shifts.ts
++++ b/services/catalog/src/shifts.ts
+@@ -5,7 +5,7 @@ import type { Shift } from "./domain.js";
+  * comparar como texto porque el orden lexicográfico coincide con el cronológico.
+  */
+ export function isActiveOn(shift: Shift, day: string): boolean {
+-  return shift.start_date <= day && day < shift.end_date;
++  return shift.start_date <= day && day <= shift.end_date;
+ }
+
+ /** El turno vigente en `day`; si hay más de uno, el que se registró primero. */
+# FIN TERMINAL
+
+# EXPLICACION
+Se aplicó el parche "tarea/02-correccion.patch".
+
+El cambio realizado fue en la función "isActiveOn" del archivo
+"services/catalog/src/shifts.ts".
+
+Antes se estaba validando el fin del turno con:
+`day < shift.end_date`
+y se corrigió por lo siguiente:
+`day <= shift.end_date`
+
+Podemos analizar que el último día del turno también se considera como un día activo.
+
+# Parte 1 - ITEM 6
+# INI TERMINAL
+root@67fdc6eee204:/work/services/catalog# npm test
+
+> pager-catalog@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.3 /work/services/catalog
+
+stdout | tests/shifts.test.ts > POST /shifts > crea un turno
+shift 1 created for checkout: Ana Soto <ana@example.com>
+
+stdout | tests/shifts.test.ts > POST /shifts > rechaza un turno que se cruza con el vigente
+shift 1 created for checkout: Ana Soto <ana@example.com>
+
+stdout | tests/shifts.test.ts > GET /shifts > lista los turnos
+shift 1 created for checkout: Ana Soto <ana@example.com>
+
+stdout | tests/shifts.test.ts > GET /shifts > filtra por servicio
+shift 1 created for checkout: Ana Soto <ana@example.com>
+
+stdout | tests/shifts.test.ts > GET /shifts/current/:serviceId > devuelve quien está de guardia hoy
+shift 1 created for checkout: Ana Soto <ana@example.com>
+
+ ✓ tests/services.test.ts (11 tests) 260ms
+stdout | tests/shifts.test.ts > PUT /shifts/:id > cambia la persona del turno
+shift 1 created for checkout: Ana Soto <ana@example.com>
+
+stdout | tests/shifts.test.ts > PUT /shifts/:id > cambia la persona del turno
+shift 1 updated for checkout: Beto Díaz <beto@example.com>
+
+stdout | tests/shifts.test.ts > PUT /shifts/:id > rechaza fechas invertidas
+shift 1 created for checkout: Ana Soto <ana@example.com>
+
+ ✓ tests/shifts.test.ts (18 tests) 297ms
+
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Start at  10:00:46
+   Duration  2.14s (transform 43%, import 38%, tests 18%, worker 1%)
+
+root@67fdc6eee204:/work/services/catalog#
+# FIN TERMINAL
+
+# EXPLICACION
+Después de aplicar la corrección se ejecutaron nuevamente las pruebas con "npm test".
+
+Antes:
+- 1 prueba fallaba.
+- 28 pruebas pasaban.
+- La prueba fallida era: `isActiveOn > cubre el último día del turno`.
+
+Después:
+- 29 pruebas pasan.
+- 0 pruebas fallan.
+- 2 archivos de pruebas pasan correctamente.
+La corrección permitió que el último día del turno sea considerado como parte válida del rango.
 
 # Parte 2
 
