@@ -2079,4 +2079,127 @@ Se ejecuta correctamente la regla solicitada en mi "Fork" (rama "main") y la sal
 main
 Currently applies to 1 branch
 
+# Parte 5  - ITEM 5
+# (Comprueba que el gate bloquea. Tu terminal. Aplica el parche y mira qué trae. Anota qué cambió en compose.yaml)
+
+# EJECUTAMOS LOS COMANDOS:
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git switch -c prueba-gate
+Switched to a new branch 'prueba-gate'
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git apply tarea/03-secreto.patch
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git diff
+diff --git a/compose.yaml b/compose.yaml
+index d9f85ba..652d81a 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -63,6 +63,7 @@ services:
+     build: ./services/catalog
+     environment:
+       DATABASE_URL: postgres://pager:pager@catalog-db:5432/catalog
++      CATALOG_API_KEY: ctl_live_9d4b1e7a3c5f42e8b6a0d2f17c8e5b39
+     ports:
+       - "8081:8080"
+     healthcheck:
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git commit -am "prueba: secreto literal en compose.yaml"
+[prueba-gate a599c98] prueba: secreto literal en compose.yaml
+ 2 files changed, 48 insertions(+), 2 deletions(-)
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git push -u origin prueba-gate
+Enumerating objects: 9, done.
+Counting objects: 100% (9/9), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (5/5), done.
+Writing objects: 100% (5/5), 1.74 KiB | 445.00 KiB/s, done.
+Total 5 (delta 4), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (4/4), completed with 4 local objects.
+remote:
+remote: Create a pull request for 'prueba-gate' on GitHub by visiting:
+remote:      https://github.com/AEMS1980/taller-CEDCCDOFA01/pull/new/prueba-gate
+remote:
+To https://github.com/AEMS1980/taller-CEDCCDOFA01.git
+ * [new branch]      prueba-gate -> prueba-gate
+branch 'prueba-gate' set up to track 'origin/prueba-gate'.
+
+# RESPUESTA (lo que cambio en el compose.yaml):
+RESPUESTA:
+El parche agregó el siguiente secreto literal:
+CATALOG_API_KEY: ctl_live_9d4b1e7a3c5f42e8b6a0d2f17c8e5b39
+
+
+# Parte 5  - ITEM 6
+# (En GitHub, abre un segundo pull request, de prueba-gate hacia main de tu fork. Revisa otra vez que «base repository» 
+# sea TU-USUARIO/taller-CEDCCDOFA01 y no lnds. Anota el color de calidad-y-seguridad, qué paso falla y cuántos secretos
+# reporta ese paso.)
+
+# RESPUESTA:
+Se crea el Pull Request "prueba gate" hacia "main".
+Los resultados después de la ejecución de "Prueba gate" son:
+`calidad-y-seguridad`       : rojo (PRUEBA FALLIDA)
+`construye-imagenes`        : verde (OK)
+`catalog-service`           : verde (OK)
+`incidents-service`         : verde (OK)
+`integration`               : verde (OK)
+`notifications-service`     : verde (OK)
+
+El paso que falla en el job `calidad-y-seguridad` es "Seguridad de la infraestructura".
+Se observa que el job `calidad-y-seguridad` es obligatorio, por lo que el merge queda bloqueado mientras este check.
+
+
+# Parte 5  - ITEM 7
+# Tu terminal. Quita el secreto, sube y mira calidad-y-seguridad. Anota el color.
+
+
+
+
+# Parte 5  - ITEM 8
+# Cierra ese segundo pull request sin hacer merge y vuelve a tu rama.
+
+
+# Parte 5  -  PREGUNTAS
+# Qué bloquea tu gate y qué deja pasar. Nombra un problema que se le escaparía.
+RESPUESTA:
+El gate bloquea el Pull Request (PR) cuando detecta problemas configurados como obligatorios como pasó con
+los secretos hardcodeados en infraestructura. En esta prueba el job "calidad-y-seguridad" quedó con color 
+"ROJO" porque "km infra smells" detectó secretos literales en compose.yaml.
+
+
+# ¿Cuántos secretos reportó el paso y cuántos agregó el parche? Si no coinciden, ¿por qué? 
+# ¿Qué le pasará al próximo que cambie compose.yaml?
+RESPUESTA:
+Al ingresar al paso fallido se observa los siguiente:
+12 infrastructure smells.
+6 hard-coded secret`.
+6 unpinned.
+
+El paso reportó 6 secretos hardcodeados:
+POSTGRES_PASSWORD
+POSTGRES_PASSWORD
+NOTIFICATIONS_API_KEY
+CATALOG_API_KEY
+NOTIFICATIONS_API_KEY
+ADMIN_TOKEN
+
+El parche agregó específicamente un nuevo `CATALOG_API_KEY` literal en `compose.yaml`.
+
+La cantidad no coincide porque compose.yaml ya contenía otros valores literales considerados secretos, 
+como POSTGRES_PASSWORD, NOTIFICATIONS_API_KEY y ADMIN_TOKEN.
+
+# El paso de notifications no bloquea aunque encuentra vulnerabilidades. ¿Es una buena decisión? ¿Hasta cuándo?
+RESPUESTA:
+Puede ser una decisión aceptable por un tiempo ya que las vulnerabilidades que se encontraron por parte del govulncheck
+están en realidad en la biblioteca estándar de la versión de Go utilizada y no posible corregir con tan solo actualizar 
+una dependencia del proyecto.
+
+Así se configuró continue-on-error: true: se informa el problema, pero no se bloquea inmediatamente el desarrollo.
+
+Sin embargo, esta excepción no debería mantenerse para siempre. Yo asignaría fecha para actualizar la versión de Go y posteriormente quitar el continue-on-error.
+
+# Quitaste el secreto con un commit nuevo. ¿Sigue en el historial de la rama prueba-gate? 
+# ¿Qué habría que hacer si fuera un secreto real?
+RESPUESTA:
+
+
+
 # Parte 6
