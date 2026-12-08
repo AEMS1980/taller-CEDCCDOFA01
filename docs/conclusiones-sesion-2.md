@@ -2028,10 +2028,55 @@ CI / notifications-service (pull_request)Successful in 30s
 # Parte 5 - El gate en el CI
 # ---------------------------
 # Parte 5  - ITEM 1 (Tu terminal. Copia el workflow a su lugar y súbelo)
+# Parte 5  - ITEM 2 (En el pull request, mira los jobs nuevos calidad-y-seguridad y construye-imagenes. Anota su color)
 
+RESULTADOS OBSERVADOS EN EL PR DE GITHUB:
+Se agregó el workflow `gate-calidad.yml` al CI.
+Después del push, GitHub ejecutó 6 checks en total.
 
+# CI
+`incidents-service`     : verde
+`catalog-service`       : verde
+`notifications-service` : verde
+`integration`           : verde
 
+# Gate de calidad
+- `calidad-y-seguridad` : verde
+- `construye-imagenes`  : verde
 
+Todos los checks finalizaron correctamente.
 
+NOTA: Al finalizar la ejecución del job correctamente y en verde no fue necesario repetir los pasos
+6 y 7 d ela parte 4.
+
+# Parte 5  - ITEM 3 (Abre tarea/gate-calidad.yml y ubica cada paso del job calidad-y-seguridad)
+# No hay que cambiar nada: identifica qué comando de las partes 3 y 4 corre cada uno, y cuál lleva 
+# continue-on-error: true.
+Paso en calidad-y-seguridad         |   Comando equivalente         |       Parte
+...                                 |   ...                         |       ...
+Nota del código	                    |   km score	                |       Parte 3
+Code smells	                        |   km smells	                |       Parte 3
+Seguridad de infraestructura	    |   km infra smells	            |       Parte 3
+Dependencias de catalog	            |   npm audit --omit=dev        |	    Parte 4
+Dependencias de incidents	        |   uv export + pip-audit       |	    Parte 4
+Dependencias de notifications	    |   govulncheck 	            |       Parte 4
+Secretos	                        |   gitleaks detect --redact -v	|       Parte 4
+
+RESPUESTA:
+El comando que lleva "continue-on-error: true" es el de "Dependencias de notifications" (el que ejecuta "govulncheck").
+Eso significaria que si "govulncheck" encuentra vulnerabilidades, ese paso puede reportarlas sin hacer fallar todo el
+Job. Entiendo que podria ser cuando uno usaba por ejemplo en legguaje .NET el "try..catch" al programar (error controlado).
+
+# Parte 5  - ITEM 4
+# Exige los jobs calidad-y-seguridad y construye-imagenes como requisito del merge, igual que en la sesión 1, 
+# pero en tu fork: # Settings, Branches, y en la regla de main (si no existe, Add classic branch protection rule 
+# con main como patrón) marca Require status checks to pass before merging, 
+# busca calidad-y-seguridad y construye-imagenes, selecciónalos y guarda. 
+# Los jobs aparecen en el buscador solo después de haber corrido una vez, por eso este paso va después del paso 2.
+
+RESPUESTA:
+Se ejecuta correctamente la regla solicitada en mi "Fork" (rama "main") y la salida es:
+main
+Currently applies to 1 branch
 
 # Parte 6
