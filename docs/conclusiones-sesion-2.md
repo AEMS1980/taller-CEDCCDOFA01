@@ -2237,34 +2237,190 @@ La acción más importante es rotar o revocar el secreto, porque una vez publica
 
 # Parte 6  - ITEM 1 (Construye las tres imágenes)
 # amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ docker build -t pager-incidents services/incidents
-[+] Building 45.2s (16/16) FINISHED docker:default
- => [internal] load build definition from Dockerfile             0.2s
- => => transferring dockerfile: 496B                             0.0s
- => [internal] load metadata for docker.io/library/python:3.12-slim                  1.9s
- => [internal] load metadata for ghcr.io/astral-sh/uv:0.7       1.6s
- => [internal] load .dockerignore              0.1s
- => => transferring context: 90B                   0.0s
- => CACHED FROM ghcr.io/astral-sh/uv:0.7@sha256:629240833dd25d03949509fc01ceff56ae74f5e5f0fd264da634dd2f70e9cc70       0.1s
- => => resolve ghcr.io/astral-sh/uv:0.7@sha256:629240833dd25d03949509fc01ceff56ae74f5e5f0fd264da634dd2f70e9cc70       0.1s
- => [internal] load build context            0.3s
- => => transferring context: 354.72kB            0.2s
- => CACHED [builder 1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016    0.1s
- => => resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016  0.1s
- => [stage-1 2/3] WORKDIR /app                   0.2s
- => [builder 2/7] COPY --from=ghcr.io/astral-sh/uv:0.7 /uv /bin/uv                              2.8s
- => [builder 3/7] WORKDIR /app                      0.2s
- => [builder 4/7] COPY pyproject.toml uv.lock ./        0.1s
- => [builder 5/7] RUN uv sync --frozen --no-dev --no-install-project         9.4s
- => [builder 6/7] COPY src/ ./src/            0.2s
- => [builder 7/7] RUN uv sync --frozen --no-dev      5.0s
- => [stage-1 3/3] COPY --from=builder /app /app           5.3s
- => exporting to image                     17.2s
- => => exporting layers                           11.8s
- => => exporting manifest sha256:689cdd18be177a47e3de4fcd8a53ef422f306dfcdbf21a3e73b2c5dd6159f64c       0.1s
- => => exporting config sha256:6571a09f97e88fcb29daa44a3c868ae19a14912e9d00a7d46f284edd837a688a            0.1s
- => => exporting attestation manifest sha256:f4dca85826edbc50a04b83671305475f7178648c3d0e20e8915890b477f0741b       0.1s
- => => exporting manifest list sha256:d4cc2bd9138d28bd3a7585dae923327d137e5e3e328a968d62820d179be5c627     0.1s
- => => naming to docker.io/library/pager-incidents:latest                       0.0s
- => => unpacking to docker.io/library/pager-incidents:latest             4.5s
- 1 warning found (use docker --debug to expand):
- - JSONArgsRecommended: JSON arguments recommended for CMD to prevent unintended behavior related to OS signals (line 16)
+[+] Building 45.2s (16/16) FINISHED                                                                 
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ docker build -t pager-catalog services/catalog
+[+] Building 48.5s (15/15) FINISHED 
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ docker build -t pager-notifications services/notifications
+[+] Building 60.2s (14/14) FINISHED        
+
+
+# Parte 6  - ITEM 2 (Compara los tamaños. Anota el de cada imagen)
+REPOSITORY              TAG         IMAGE ID       CREATED              SIZE
+pager-notifications     latest      5286fd63cc17   46 seconds ago       14.7MB
+pager-catalog           latest      c417816dcc2f   3 minutes ago        254MB
+pager-incidents         latest      d4cc2bd9138d   37 minutes ago       266MB
+
+# Parte 6  - ITEM 3 (Revisa pager-incidents contra la lista de una imagen reproducible. Anota qué cumple y qué no)
+RESPUESTA:
+Abrimos el archivo \services\incidents\Dockerfile y encontramos estas 4 lineas:
+# FROM python:3.12-slim AS builder
+# COPY --from=ghcr.io/astral-sh/uv:0.7 /uv /bin/uv
+# FROM python:3.12-slim
+# COPY --from=builder /app /app
+
+# Usuario sin privilegios:
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ docker inspect -f '{{.Config.User}}' pager-incidents
+nobody
+
+# Sin secretos en las capas:
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ docker history pager-incidents
+IMAGE          CREATED       CREATED BY                                      SIZE      COMMENT
+d4cc2bd9138d   5 hours ago   CMD ["/bin/sh" "-c" "uvicorn incidents.main:…   0B        buildkit.dockerfile.v0
+<missing>      5 hours ago   EXPOSE map[8080/tcp:{}]                         0B        buildkit.dockerfile.v0
+<missing>      5 hours ago   USER nobody                                     0B        buildkit.dockerfile.v0
+<missing>      5 hours ago   ENV PATH=/app/.venv/bin:/usr/local/bin:/usr/…   0B        buildkit.dockerfile.v0
+<missing>      5 hours ago   COPY /app /app # buildkit                       69.6MB    buildkit.dockerfile.v0
+<missing>      5 hours ago   WORKDIR /app                                    8.19kB    buildkit.dockerfile.v0
+<missing>      2 weeks ago   CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      2 weeks ago   RUN /bin/sh -c set -eux;  for src in idle3 p…   16.4kB    buildkit.dockerfile.v0
+<missing>      2 weeks ago   RUN /bin/sh -c set -eux;   savedAptMark="$(a…   41.4MB    buildkit.dockerfile.v0
+<missing>      2 weeks ago   ENV PYTHON_SHA256=b5796915dc45ff745cfb4e990a…   0B        buildkit.dockerfile.v0
+<missing>      2 weeks ago   ENV PYTHON_VERSION=3.12.16                      0B        buildkit.dockerfile.v0
+<missing>      2 weeks ago   ENV GPG_KEY=7169605F62C751356D054A26A821E680…   0B        buildkit.dockerfile.v0
+<missing>      2 weeks ago   RUN /bin/sh -c set -eux;  apt-get update;  a…   4.93MB    buildkit.dockerfile.v0
+<missing>      2 weeks ago   ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      2 weeks ago   ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      2 weeks ago   # debian.sh --arch 'amd64' out/ 'trixie' '@1…   87.7MB    debuerreotype 0.17
+
+# .dockerignore presente:
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ ls -a services/incidents
+.  ..  .coverage  .dockerignore  .gitignore  .pytest_cache  .venv  Dockerfile  README.md  migrations  pyproject.toml  src  tests  uv.lock
+
+# Revisión final de pager-incidents ¿Qué cumple la lista y qué no?:
+Versión fija de la base: cumple parcialmente.
+    Se utiliza `python:3.12-slim`, por lo que no se usa `latest`, pero la imagen no está fijada a una versión patch exacta 
+    ni a un digest.
+
+COPY --from versionado: cumple.
+    Se utiliza `ghcr.io/astral-sh/uv:0.7`.
+
+Usuario sin privilegios: cumple.
+    La imagen se ejecuta con el usuario `nobody`.
+
+Sin secretos en las capas: cumple.
+    `docker history pager-incidents` no muestra contraseñas, tokens ni claves de API embebidas.
+
+dockerignore presente: cumple.
+    Existe el archivo `services/incidents/.dockerignore`.
+
+CONCLUSIONES:
+Podemos concluir que "pager-incidents" está, en general, bien construida, pero existe un punto débil 
+y en el "FROM python:3.12-slim" porque, esa etiqueta podría cambiar con el transcurso del tiempo.
+
+
+# Parte 6  - ITEM 4 (Arráncala con dos configuraciones distintas del puerto)
+
+# (1) Ejecutamos el primer contenedor
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ docker run -d --rm --name pager-a -p 9001:8080 pager-incidents
+363ea93340df7a563c3d37cfe0125ff5c3bcf38d7dd757209fa545321cbebdba
+
+# (2) Ejecutamos el segundo contenedor
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ docker run -d --rm --name pager-b -e PORT=9090 -p 9002:9090 pager-incidents
+651d102d1d53f0cac21e1c9ecc4b8e5004383d084996fe047d4420c16e2d627f
+
+# (3) Verificación de los contenedores
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ docker ps
+CONTAINER ID   IMAGE                COMMAND                     PORTS                                           NAMES
+651d102d1d53   pager-incidents      "/bin/sh -c 'uvicorn…"      0.0.0.0:9002->9090/tcp, [::]:9002->9090/tcp     pager-b
+363ea93340df   pager-incidents      "/bin/sh -c 'uvicorn…"      0.0.0.0:9001->8080/tcp, [::]:9001->8080/tcp     pager-a
+
+# Parte 6  - ITEM 5 (Abre http://localhost:9001/health y http://localhost:9002/health. Anota qué responde cada una. Sin base de datos el resto de la aplicación no funciona, y para esta prueba no hace falta)
+RESULTADOS:
+http://localhost:9001/health respondió {"status":"ok"}
+http://localhost:9002/health respondió {"status":"ok"}
+
+CONCLUSIÓN:
+La prueba demuestra que la misma imagen puede ejecutarse con distintas configuraciones de puerto sin necesidad 
+de reconstruirla.
+
+# Parte 6  - ITEM 6 (Detén los dos contenedores)
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ docker stop pager-a pager-b
+pager-a
+pager-b
+
+# Parte 6  - ITEM 7 (En el pull request, abre el job construye-imagenes. Es el mismo paso 1, corrido por el CI.)
+Se revisó el job `construye-imagenes` del Pull Request.
+
+El pipeline ejecuta las mismas construcciones realizadas localmente:
+`docker build -t pager-incidents services/incidents`
+`docker build -t pager-catalog services/catalog`
+`docker build -t pager-notifications services/notifications`
+
+Los tres pasos finalizaron correctamente.
+El job también ejecuta `docker images` para verificar las imágenes construidas.
+
+CONCLUSION:
+las tres imágenes se pueden construir correctamente tanto en el entorno local como en el CI.
+
+# Parte 6  -  PREGUNTAS
+# ¿Qué cumple la lista y qué no?
+RESPUESTA: (Respondida un poco más atrás en  Parte 6  - ITEM 3)
+
+# ¿A qué se debe la diferencia de tamaño entre las tres imágenes?
+La diferencia se debe principalmente al lenguaje, runtime y dependencias que necesita cada servicio.
+
+pager-incidents utiliza Python y necesita incluir en la imagen final el intérprete, el entorno virtual y las 
+dependencias instaladas. Por eso su tamaño llega a aproximadamente 266 MB.
+
+pager-catalog tiene un tamaño similar, 254 MB, porque una aplicación basada en Node.js normalmente necesita 
+incluir el runtime de Node y sus dependencias de node_modules.
+
+En cambio, pager-notifications ocupa solo 14.7 MB. Esto es consistente con una aplicación compilada, como puede
+ocurrir con Go, donde el resultado final puede ser un ejecutable autocontenido y la imagen no necesita incluir
+un runtime pesado ni una gran cantidad de dependencias en tiempo de ejecución.
+
+Por lo tanto, la diferencia de tamaño no se debe solamente al código de cada aplicación, sino principalmente a:
+- imagen base utilizada
+- runtime necesario
+- dependencias incluidas
+- uso de builds multietapa
+- archivos que quedan dentro de la imagen final.
+
+# Registro de IA
+Se ejecutaron absolutamente todos los comandos de manera manual y el uso de la IA fue básicamente para que me explicara
+algunas cosas que no lograba entender (como los errores y comandos) y corroborrar con imagenes la correcta ejecución en 
+GitHub los Pull Request. Tambièn se utilizò para interpretar los test y algunos resultados técnicos que no se entendían
+del todo.
+
+Se me presentó un problema sobre unos secretos copiados en el archivo "docs/conclusiones-sesion-2.md" (por ejemplo cuando
+copie las salidas y traté de corregirlo con la IA, funcionó, pero después nuevamente apareció). Actualmente se encuentra
+corregido el archivo "docs/conclusiones-sesion-2.md" y se borraron del historial, pero algo ocurre en las siguientes
+lineas (sin embargo los secretos se encuentran borrados):
+- linea 66
+- linea 2100
+- linea 2128
+
+
+# PREGUNTAS FINALES
+# (1)¿Qué te dice la distancia entre «las pruebas pasan» y «las pruebas detectan»?
+
+Que tener las pruebas en verde no significa necesariamente que los tests sean suficientemente buenos.
+
+En este ejercicio, antes de corregir el problema, la cobertura de shifts.ts ya era alta y las pruebas existentes pasaban, 
+pero el mutation testing mostró que varios cambios en la lógica podían sobrevivir sin que los tests fallaran.
+
+Al agregar una prueba específica para el último día del turno, el error quedó expuesto y el test pasó de verde a rojo. 
+Después de corregir la condición, volvió a verde.
+
+Esto demuestra que «las pruebas pasan» indica que el código cumple lo que actualmente está siendo probado, mientras que «las pruebas detectan» indica que los tests tienen capacidad real para descubrir cambios incorrectos o casos límite.
+
+# (2) De todos los controles que corriste, ¿cuál te dio más información y cuál menos?
+
+El control de mutation testing me sirvio porque permitió identificar que algunos cambios de comportamiento podían realizarse sin que los tests los detectaran. Esto mostró una debilidad e indica que algunas pruebas pueden permanecer en verde, pero
+realmente y aplicando otro comportamiento o condiciòn de borde puede generar un error no detectado.
+
+También fue muy útil gitleaks, porque permitió comprobar de manera concreta cómo un secreto puede permanecer en el historial Git incluso después de eliminarlo del archivo actual.
+
+El control que menos información nueva me entregó fue la cobertura por sí sola. La cobertura mostraba valores altos, incluso 100% de branch coverage en parte del código, pero eso no significaba que el comportamiento estuviera correctamente verificado.
+
+# (3) Si tuvieras una hora más, ¿qué agregarías al pipeline y por qué?
+
+Me hubiese gustado agregar una etapa de mutation testing automática al pipeline, al menos para los módulos más críticos y
+los que realmente pueden provocar errores que afecten el negocio directamente.
+
+Durante la tarea se comprobó que la cobertura puede ser alta y aun así existir mutantes sobrevivientes. Incorporar mutation testing permitiría detectar tests débiles y evitar que cambios lógicos incorrectos pasen solamente porque todas las líneas fueron ejecutadas.
+
+
+
