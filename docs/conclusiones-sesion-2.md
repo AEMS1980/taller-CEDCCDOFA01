@@ -2028,10 +2028,243 @@ CI / notifications-service (pull_request)Successful in 30s
 # Parte 5 - El gate en el CI
 # ---------------------------
 # Parte 5  - ITEM 1 (Tu terminal. Copia el workflow a su lugar y súbelo)
+# Parte 5  - ITEM 2 (En el pull request, mira los jobs nuevos calidad-y-seguridad y construye-imagenes. Anota su color)
+
+RESULTADOS OBSERVADOS EN EL PR DE GITHUB:
+Se agregó el workflow `gate-calidad.yml` al CI.
+Después del push, GitHub ejecutó 6 checks en total.
+
+# CI
+`incidents-service`     : verde
+`catalog-service`       : verde
+`notifications-service` : verde
+`integration`           : verde
+
+# Gate de calidad
+- `calidad-y-seguridad` : verde
+- `construye-imagenes`  : verde
+
+Todos los checks finalizaron correctamente.
+
+NOTA: Al finalizar la ejecución del job correctamente y en verde no fue necesario repetir los pasos
+6 y 7 d ela parte 4.
+
+# Parte 5  - ITEM 3 (Abre tarea/gate-calidad.yml y ubica cada paso del job calidad-y-seguridad)
+# No hay que cambiar nada: identifica qué comando de las partes 3 y 4 corre cada uno, y cuál lleva 
+# continue-on-error: true.
+Paso en calidad-y-seguridad         |   Comando equivalente         |       Parte
+...                                 |   ...                         |       ...
+Nota del código	                    |   km score	                |       Parte 3
+Code smells	                        |   km smells	                |       Parte 3
+Seguridad de infraestructura	    |   km infra smells	            |       Parte 3
+Dependencias de catalog	            |   npm audit --omit=dev        |	    Parte 4
+Dependencias de incidents	        |   uv export + pip-audit       |	    Parte 4
+Dependencias de notifications	    |   govulncheck 	            |       Parte 4
+Secretos	                        |   gitleaks detect --redact -v	|       Parte 4
+
+RESPUESTA:
+El comando que lleva "continue-on-error: true" es el de "Dependencias de notifications" (el que ejecuta "govulncheck").
+Eso significaria que si "govulncheck" encuentra vulnerabilidades, ese paso puede reportarlas sin hacer fallar todo el
+Job. Entiendo que podria ser cuando uno usaba por ejemplo en legguaje .NET el "try..catch" al programar (error controlado).
+
+# Parte 5  - ITEM 4
+# Exige los jobs calidad-y-seguridad y construye-imagenes como requisito del merge, igual que en la sesión 1, 
+# pero en tu fork: # Settings, Branches, y en la regla de main (si no existe, Add classic branch protection rule 
+# con main como patrón) marca Require status checks to pass before merging, 
+# busca calidad-y-seguridad y construye-imagenes, selecciónalos y guarda. 
+# Los jobs aparecen en el buscador solo después de haber corrido una vez, por eso este paso va después del paso 2.
+
+RESPUESTA:
+Se ejecuta correctamente la regla solicitada en mi "Fork" (rama "main") y la salida es:
+main
+Currently applies to 1 branch
+
+# Parte 5  - ITEM 5
+# (Comprueba que el gate bloquea. Tu terminal. Aplica el parche y mira qué trae. Anota qué cambió en compose.yaml)
+
+# EJECUTAMOS LOS COMANDOS:
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git switch -c prueba-gate
+Switched to a new branch 'prueba-gate'
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git apply tarea/03-secreto.patch
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git diff
+diff --git a/compose.yaml b/compose.yaml
+index d9f85ba..652d81a 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -63,6 +63,7 @@ services:
+     build: ./services/catalog
+     environment:
+       DATABASE_URL: postgres://pager:pager@catalog-db:5432/catalog
++      CATALOG_API_KEY: <secreto_eliminado>
+     ports:
+       - "8081:8080"
+     healthcheck:
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git commit -am "prueba: secreto literal en compose.yaml"
+[prueba-gate a599c98] prueba: secreto literal en compose.yaml
+ 2 files changed, 48 insertions(+), 2 deletions(-)
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git push -u origin prueba-gate
+Enumerating objects: 9, done.
+Counting objects: 100% (9/9), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (5/5), done.
+Writing objects: 100% (5/5), 1.74 KiB | 445.00 KiB/s, done.
+Total 5 (delta 4), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (4/4), completed with 4 local objects.
+remote:
+remote: Create a pull request for 'prueba-gate' on GitHub by visiting:
+remote:      https://github.com/AEMS1980/taller-CEDCCDOFA01/pull/new/prueba-gate
+remote:
+To https://github.com/AEMS1980/taller-CEDCCDOFA01.git
+ * [new branch]      prueba-gate -> prueba-gate
+branch 'prueba-gate' set up to track 'origin/prueba-gate'.
+
+# RESPUESTA (lo que cambio en el compose.yaml):
+RESPUESTA:
+El parche agregó el siguiente secreto literal:
+CATALOG_API_KEY: <secreto_eliminado>
 
 
+# Parte 5  - ITEM 6
+# (En GitHub, abre un segundo pull request, de prueba-gate hacia main de tu fork. Revisa otra vez que «base repository» 
+# sea TU-USUARIO/taller-CEDCCDOFA01 y no lnds. Anota el color de calidad-y-seguridad, qué paso falla y cuántos secretos
+# reporta ese paso.)
+
+# RESPUESTA:
+Se crea el Pull Request "prueba gate" hacia "main".
+Los resultados después de la ejecución de "Prueba gate" son:
+`calidad-y-seguridad`       : rojo (PRUEBA FALLIDA)
+`construye-imagenes`        : verde (OK)
+`catalog-service`           : verde (OK)
+`incidents-service`         : verde (OK)
+`integration`               : verde (OK)
+`notifications-service`     : verde (OK)
+
+El paso que falla en el job `calidad-y-seguridad` es "Seguridad de la infraestructura".
+Se observa que el job `calidad-y-seguridad` es obligatorio, por lo que el merge queda bloqueado mientras este check.
 
 
+# Parte 5  - ITEM 7
+# Tu terminal. Quita el secreto, sube y mira calidad-y-seguridad. Anota el color.
+
+EJECUTAMOS LOS COMANDOS:
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git apply -R tarea/03-secreto.patch
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git commit -am "revierte el secreto de prueba"
+[prueba-gate 55367c4] revierte el secreto de prueba
+ 2 files changed, 123 insertions(+), 1 deletion(-)
+
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git push
+Enumerating objects: 9, done.
+Counting objects: 100% (9/9), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (5/5), done.
+Writing objects: 100% (5/5), 2.54 KiB | 519.00 KiB/s, done.
+Total 5 (delta 4), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (4/4), completed with 4 local objects.
+To https://github.com/AEMS1980/taller-CEDCCDOFA01.git
+   a599c98..55367c4  prueba-gate -> prueba-gate
 
 
-# Parte 6
+# Parte 5  - ITEM 8
+# Cierra ese segundo pull request sin hacer merge y vuelve a tu rama.
+amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git switch tarea-2
+M       docs/conclusiones-sesion-2.md
+Already on 'tarea-2'
+Your branch is up to date with 'origin/tarea-2'.
+
+# Parte 5  -  PREGUNTAS
+# Qué bloquea tu gate y qué deja pasar. Nombra un problema que se le escaparía.
+RESPUESTA:
+El gate bloquea el Pull Request (PR) cuando detecta problemas configurados como obligatorios como pasó con
+los secretos hardcodeados en infraestructura. En esta prueba el job "calidad-y-seguridad" quedó con color 
+"ROJO" porque "km infra smells" detectó secretos literales en compose.yaml.
+
+
+# ¿Cuántos secretos reportó el paso y cuántos agregó el parche? Si no coinciden, ¿por qué? 
+# ¿Qué le pasará al próximo que cambie compose.yaml?
+RESPUESTA:
+Al ingresar al paso fallido se observa los siguiente:
+12 infrastructure smells.
+6 hard-coded secret`.
+6 unpinned.
+
+El paso reportó 6 secretos hardcodeados:
+POSTGRES_PASSWORD
+POSTGRES_PASSWORD
+NOTIFICATIONS_API_KEY
+CATALOG_API_KEY
+NOTIFICATIONS_API_KEY
+ADMIN_TOKEN
+
+El parche agregó específicamente un nuevo `CATALOG_API_KEY` literal en `compose.yaml`.
+
+La cantidad no coincide porque compose.yaml ya contenía otros valores literales considerados secretos, 
+como POSTGRES_PASSWORD, NOTIFICATIONS_API_KEY y ADMIN_TOKEN.
+
+# El paso de notifications no bloquea aunque encuentra vulnerabilidades. ¿Es una buena decisión? ¿Hasta cuándo?
+RESPUESTA:
+Puede ser una decisión aceptable por un tiempo ya que las vulnerabilidades que se encontraron por parte del govulncheck
+están en realidad en la biblioteca estándar de la versión de Go utilizada y no posible corregir con tan solo actualizar 
+una dependencia del proyecto.
+
+Así se configuró continue-on-error: true: se informa el problema, pero no se bloquea inmediatamente el desarrollo.
+
+Sin embargo, esta excepción no debería mantenerse para siempre. Yo asignaría fecha para actualizar la versión de Go y posteriormente quitar el continue-on-error.
+
+# Quitaste el secreto con un commit nuevo. ¿Sigue en el historial de la rama prueba-gate? 
+# ¿Qué habría que hacer si fuera un secreto real?
+RESPUESTA:
+Sí. Aunque el secreto se elimine mediante un commit nuevo, sigue existiendo en un commit anterior de la rama `prueba-gate`.
+Borrar el valor del archivo actual no elimina el contenido histórico almacenado por Git.
+NOTA IMPORTANTE: De hecho me ocurrio con el archivo .md se debiò recuperar de otra rama para esta tarea.
+
+Si fuera un secreto real, habría que:
+
+1) revocarlo o rotarlo inmediatamente.
+2) generar una credencial nueva.
+3) dejar de almacenarlo directamente en el repositorio.
+4) usar variables de entorno, GitHub Secrets o un gestor de secretos.
+5) y, si es necesario, limpiar el historial Git para eliminar la credencial expuesta.
+
+La acción más importante es rotar o revocar el secreto, porque una vez publicado en Git debe considerarse comprometido.
+
+# ----------------------
+# Parte 6 - Contenedores
+# ----------------------
+
+# Parte 6  - ITEM 1 (Construye las tres imágenes)
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ docker build -t pager-incidents services/incidents
+[+] Building 45.2s (16/16) FINISHED docker:default
+ => [internal] load build definition from Dockerfile             0.2s
+ => => transferring dockerfile: 496B                             0.0s
+ => [internal] load metadata for docker.io/library/python:3.12-slim                  1.9s
+ => [internal] load metadata for ghcr.io/astral-sh/uv:0.7       1.6s
+ => [internal] load .dockerignore              0.1s
+ => => transferring context: 90B                   0.0s
+ => CACHED FROM ghcr.io/astral-sh/uv:0.7@sha256:629240833dd25d03949509fc01ceff56ae74f5e5f0fd264da634dd2f70e9cc70       0.1s
+ => => resolve ghcr.io/astral-sh/uv:0.7@sha256:629240833dd25d03949509fc01ceff56ae74f5e5f0fd264da634dd2f70e9cc70       0.1s
+ => [internal] load build context            0.3s
+ => => transferring context: 354.72kB            0.2s
+ => CACHED [builder 1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016    0.1s
+ => => resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016  0.1s
+ => [stage-1 2/3] WORKDIR /app                   0.2s
+ => [builder 2/7] COPY --from=ghcr.io/astral-sh/uv:0.7 /uv /bin/uv                              2.8s
+ => [builder 3/7] WORKDIR /app                      0.2s
+ => [builder 4/7] COPY pyproject.toml uv.lock ./        0.1s
+ => [builder 5/7] RUN uv sync --frozen --no-dev --no-install-project         9.4s
+ => [builder 6/7] COPY src/ ./src/            0.2s
+ => [builder 7/7] RUN uv sync --frozen --no-dev      5.0s
+ => [stage-1 3/3] COPY --from=builder /app /app           5.3s
+ => exporting to image                     17.2s
+ => => exporting layers                           11.8s
+ => => exporting manifest sha256:689cdd18be177a47e3de4fcd8a53ef422f306dfcdbf21a3e73b2c5dd6159f64c       0.1s
+ => => exporting config sha256:6571a09f97e88fcb29daa44a3c868ae19a14912e9d00a7d46f284edd837a688a            0.1s
+ => => exporting attestation manifest sha256:f4dca85826edbc50a04b83671305475f7178648c3d0e20e8915890b477f0741b       0.1s
+ => => exporting manifest list sha256:d4cc2bd9138d28bd3a7585dae923327d137e5e3e328a968d62820d179be5c627     0.1s
+ => => naming to docker.io/library/pager-incidents:latest                       0.0s
+ => => unpacking to docker.io/library/pager-incidents:latest             4.5s
+ 1 warning found (use docker --debug to expand):
+ - JSONArgsRecommended: JSON arguments recommended for CMD to prevent unintended behavior related to OS signals (line 16)
