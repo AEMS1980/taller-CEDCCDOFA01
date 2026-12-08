@@ -1985,9 +1985,53 @@ ubicación que no corresponde del código fuente.
 
 
 # Parte 4  - ITEM 8 (Sube las correcciones y espera el CI)
+amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git branch --show-current
+tarea-2
+amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git remote -v
+origin  https://github.com/AEMS1980/taller-CEDCCDOFA01.git (fetch)
+origin  https://github.com/AEMS1980/taller-CEDCCDOFA01.git (push)
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git commit -am "fix(deps): actualiza zod, certifi y opentelemetry-api"
+[tarea-2 6d3a9b5] fix(deps): actualiza zod, certifi y opentelemetry-api
+ 4 files changed, 1654 insertions(+), 29 deletions(-)
+# amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$ git push
+Enumerating objects: 19, done.
+Counting objects: 100% (19/19), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (10/10), done.
+Writing objects: 100% (10/10), 19.38 KiB | 3.23 MiB/s, done.
+Total 10 (delta 7), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (7/7), completed with 7 local objects.
+To https://github.com/AEMS1980/taller-CEDCCDOFA01.git
+   bbf25a0..6d3a9b5  tarea-2 -> tarea-2
+amartinez_ubuntu@LAPTOP-E59VFIOP:~/c-devops/taller-CEDCCDOFA01$
+
+# REVISIÓN EN GIT HUB:
+Se pudo observar que, después de subir las correcciones de dependencias, el CI del Pull Request se ejecutó nuevamente.
+Todos los jobs (en github) finalizaron correctamente y quedaron en verde: con esto podemos que, dichas actualizaciones
+de dependencias, no rompieron el pipeline ni las pruebas automatizadas. 
+La salida del GitHub se copia a continuación:
+
+All checks have passed
+4 successful checks
+
+successful checks
+
+CI / catalog-service (pull_request)Successful in 15s
+CI / incidents-service (pull_request)Successful in 10s
+CI / integration (pull_request)Successful in 1m
+CI / notifications-service (pull_request)Successful in 30s
 
 
 
-# Parte 5
+
+# ---------------------------
+# Parte 5 - El gate en el CI
+# ---------------------------
+# Parte 5  - ITEM 1 (Tu terminal. Copia el workflow a su lugar y súbelo)
+
+
+
+
+
 
 # Parte 6
